@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "id": "5ce70b04e6c14607b04ec3604433de3b",
+    "title": "冒烟测试卡",
+    "tier": 2,
+    "effectKey": "Speed",
+    "author": "测试员",
+    "createdAt": "2026-12-12T07:01:39.704645+00:00",
+    "likes": 0,
+    "downloads": 0,
+    "zoom": 1,
+    "offsetX": 0,
+    "offsetY": 0,
+    "sign": "1522acb3f81d904a1eb6c2ac8f18905edebb6d5eca6c8363a5b931865e38e715"
+  }
+]
