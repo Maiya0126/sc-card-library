@@ -1,0 +1,5 @@
+.salt
+SALT.txt
+supabase/.temp/
+supabase/.temp
+*.log
