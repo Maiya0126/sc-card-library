@@ -13,6 +13,7 @@ create table if not exists share_cards (
   offset_y     float8 not null default 0,
   sign         text not null,                   -- 档位防篡改签名
   author       text not null default '',
+  tags         text not null default '',        -- 预设标签，逗号分隔（最多3个）
   device_id    text not null,                   -- 上传设备（限频与封禁粒度）
   likes        int  not null default 0,
   downloads    int  not null default 0,

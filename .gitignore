@@ -3,3 +3,4 @@ SALT.txt
 supabase/.temp/
 supabase/.temp
 *.log
+admin.html

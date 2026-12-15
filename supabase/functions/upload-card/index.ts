@@ -118,12 +118,25 @@ Deno.serve(async (req) => {
   const offsetY = Number(body.offsetY ?? 0);
   const author: string = String(body.author ?? "").trim().slice(0, 24);
   const imageB64: string = String(body.imageBase64 ?? "");
+  const rawTags: any = body.tags;
 
   // ---------- 基础校验 ----------
   const EFFECTS = ["Speed", "Fierce", "Industrious", "Social", "Strong", "ColdResist", "HeatResist"];
   if (!title || tier < 1 || tier > 5 || !EFFECTS.includes(effectKey) || !deviceId || !imageB64) {
     return jsonResp({ error: "invalid payload" }, 400);
   }
+
+  // ---------- 标签白名单校验（最多 3 个，去重，白名单外丢弃） ----------
+  const TAG_WHITELIST = ["战斗", "工作", "生活", "趣味", "机械", "异象", "其他"];
+  let tags: string[] = [];
+  if (Array.isArray(rawTags)) {
+    tags = rawTags.map((t: any) => String(t ?? "").trim())
+      .filter((t: string) => TAG_WHITELIST.includes(t));
+  } else if (typeof rawTags === "string" && rawTags.trim()) {
+    tags = rawTags.split(",").map((t) => t.trim()).filter((t) => TAG_WHITELIST.includes(t));
+  }
+  tags = [...new Set(tags)].slice(0, 3).sort();
+  const tagsText = tags.join(",");
   // PNG 大小上限 5MB（base64 后约 6.7MB）
   if (imageB64.length > 6_700_000) {
     return jsonResp({ error: "image too large" }, 413);
@@ -184,13 +197,13 @@ Deno.serve(async (req) => {
   if (isUpdate) {
     const { error: dbErr } = await supabase.from("share_cards").update({
       tier, effect_key: effectKey, zoom, offset_x: offsetX, offset_y: offsetY,
-      sign, author,
+      sign, author, tags: tagsText,
     }).eq("id", id);
     if (dbErr) return jsonResp({ error: "db update failed", detail: dbErr.message }, 500);
   } else {
     const { error: dbErr } = await supabase.from("share_cards").insert({
       id, title, tier, effect_key: effectKey, zoom,
-      offset_x: offsetX, offset_y: offsetY, sign, author, device_id: deviceId,
+      offset_x: offsetX, offset_y: offsetY, sign, author, tags: tagsText, device_id: deviceId,
     });
     if (dbErr) return jsonResp({ error: "db insert failed", detail: dbErr.message }, 500);
   }
