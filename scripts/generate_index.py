@@ -19,7 +19,7 @@ OUT = os.path.join(os.path.dirname(__file__), "..", "index.json")
 
 
 def fetch_cards():
-    url = f"{SUPABASE_URL}/rest/v1/share_cards?select=id,title,tier,effect_key,zoom,offset_x,offset_y,sign,author,likes,downloads,created_at&order=created_at.desc"
+    url = f"{SUPABASE_URL}/rest/v1/share_cards?select=id,title,tier,effect_key,zoom,offset_x,offset_y,sign,author,tags,likes,downloads,created_at&order=created_at.desc"
     req = urllib.request.Request(url, headers={
         "apikey": SERVICE_KEY,
         "Authorization": f"Bearer {SERVICE_KEY}",
@@ -44,6 +44,7 @@ def main():
             "createdAt": r["created_at"],
             "likes": r["likes"],
             "downloads": r["downloads"],
+            "tags": [t for t in (r.get("tags") or "").split(",") if t],
             "zoom": r["zoom"],
             "offsetX": r["offset_x"],
             "offsetY": r["offset_y"],
